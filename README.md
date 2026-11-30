@@ -223,6 +223,41 @@ Connection Info should show protocol 2026-07-28, era MODERN and session Sessionl
 ![MCP Inspector connected to the Streamable HTTP server, showing the three order-assistant tools](images/mcp-inspector-streamable-http.png)
 *MCP Inspector connected over Streamable HTTP and listing the TechNova tools.*
 
+## Connect an AI app (optional)
+
+With the server running (Terminal 1), an MCP host that accepts a Streamable HTTP URL can connect to `http://127.0.0.1:8000/mcp`.
+
+> **Security: this endpoint has no authentication or authorization.** Binding to `127.0.0.1` keeps it off your network, but it does not decide who may call it: any program on your computer that can reach the endpoint can call every tool, including `cancel_order`. Use only the sample data in this lab, and never expose this endpoint to other machines or the internet.
+
+### Cursor
+
+1. Open this lab folder in Cursor.
+2. In the lab folder, create a folder named `.cursor` and, inside it, a file named `mcp.json`. This is a project configuration: it applies only when this folder is open.
+3. Add the server entry. If `mcp.json` already exists, add the `order-assistant` entry inside the existing `mcpServers` object instead of replacing the file, so your other servers stay configured.
+
+   ```json
+   {
+     "mcpServers": {
+       "order-assistant": {
+         "url": "http://127.0.0.1:8000/mcp"
+       }
+     }
+   }
+   ```
+
+4. In Cursor's MCP settings, check that `order-assistant` is enabled and lists three tools: `get_order_status`, `get_order_items` and `cancel_order`.
+5. In chat, ask: *"What is the status of order ORD-10042?"* Approve the `get_order_status` call when Cursor asks. The answer should say the order shipped with FedEx.
+
+To clean up, remove the `order-assistant` entry from `.cursor/mcp.json` (or delete the file if you created it only for this lab).
+
+### Claude Desktop
+
+Claude Desktop starts local servers itself over stdio; that is the setup in [Part 5](https://github.com/gursharanmakol/part5-order-assistant#connecting-to-claude-desktop). Its custom connectors are reached from Anthropic's cloud, not from your computer, so they can't use this localhost endpoint. To try these tools in Claude Desktop, follow the Part 5 setup.
+
+A host connecting successfully doesn't tell you which MCP revision it used. Hosts negotiate their own protocol version, and some still use the older 2025-11-25 handshake. This server also accepts that older handshake, as Inspector's Legacy era shows.
+
+*Host instructions checked on 2026-11-30 with Cursor 3.32.10.*
+
 ## What Changed from Part 5
 
 ### Server (`server_http.py` vs `server.py`)
